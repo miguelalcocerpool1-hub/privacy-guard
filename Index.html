@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRIVACY GUARD</title>
+<!-- ESTO ES LO QUE TE PEDÍA - YA VIENE PUESTO, NO TIENES QUE BUSCAR NADA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1a2f">
+<style>
+body{margin:0;font-family:Arial;background:#0a1a2f;color:white;text-align:center}
+.caja{max-width:420px;margin:0 auto;padding:20px}
+input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;font-size:16px}
+button{width:100%;padding:14px;border:none;border-radius:12px;background:#22c55e;color:white;font-size:18px;font-weight:bold;margin-top:10px}
+button.azul{background:#2563eb}
+.card{background:#132f4d;padding:16px;border-radius:16px;margin:12px 0;text-align:left}
+.oculto{display:none}
+img{width:90px}
+</style>
+</head>
+<body>
+<div class="caja">
+<img src="privacy_guard_icon_512.png" alt="PRIVACY GUARD">
+<h1>PRIVACY GUARD</h1>
+<p>Protección con cámara - Solo caras conocidas</p>
+
+<!-- PANTALLA 1: Entrar / Registrarte -->
+<div id="pantallaLogin" class="card">
+<h2>Entrar o crear cuenta</h2>
+<input id="correo" type="email" placeholder="Tu correo">
+<input id="clave" type="password" placeholder="Tu contraseña">
+<button onclick="entrar()">Entrar / Registrarme</button>
+<p id="msgLogin" style="font-size:14px"></p>
+<p style="font-size:13px;color:#cbd5e1">Si no tienes cuenta, te la crea sola con ese correo y contraseña. Después te manda correo de verificación.</p>
+</div>
+
+<!-- PANTALLA 2: Ya dentro -->
+<div id="pantallaApp" class="card oculto">
+<h2>¡Hola! 👋</h2>
+<p><b>Tu ID:</b> <span id="miId">...</span></p>
+<p><b>Correo:</b> <span id="miCorreo">...</span></p>
+<p>Este ID es el que pones en tu PC para vincularla. Cada amigo tiene su propio ID.</p>
+<button class="azul" onclick="iniciarProteccion()">▶ Iniciar Protección</button>
+<div id="estadoProt" style="margin-top:10px">Protección: APAGADA</div>
+<h3>🔔 Notificaciones - Solo en la app</h3>
+<div id="notis">Todavía no hay notificaciones. Cuando tu PC detecte un desconocido, USB o bloqueo, aquí te llega.</div>
+<button onclick="salir()">Salir</button>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// Tu proyecto Firebase que ya creaste: privacy-guard-real
+const firebaseConfig = {
+  apiKey: "AIzaSyAVPJcLjBoZMY53SvKI9KVxc6ETAjqBwbo",
+  authDomain: "privacy-guard-real.firebaseapp.com",
+  databaseURL: "https://privacy-guard-real-default-rtdb.firebaseio.com",
+  projectId: "privacy-guard-real",
+  storageBucket: "privacy-guard-real.firebasestorage.app",
+  messagingSenderId: "651576049069",
+  appId: "1:651576049069:web:0cdf1505645859c52f7524",
+  measurementId: "G-K1J9J9CLRR"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+function generarId(){ return "PG-" + Math.floor(100000 + Math.random()*900000); }
+
+async function entrar(){
+  const correo = document.getElementById('correo').value.trim();
+  const clave = document.getElementById('clave').value.trim();
+  const msg = document.getElementById('msgLogin');
+  if(!correo || !clave){ msg.textContent = "Escribe correo y contraseña"; return; }
+  msg.textContent = "Entrando...";
+  try{
+    const cred = await auth.signInWithEmailAndPassword(correo, clave);
+    mostrarApp(cred.user);
+  }catch(e){
+    // Si no existe, crear cuenta
+    try{
+      const cred2 = await auth.createUserWithEmailAndPassword(correo, clave);
+      await cred2.user.sendEmailVerification();
+      const miId = generarId();
+      await db.ref('users/' + miId).set({ correo: correo, id: miId, creado: new Date().toISOString() });
+      localStorage.setItem('pg_id', miId);
+      msg.textContent = "Cuenta creada. Te mandé correo de verificación. Tu ID es " + miId;
+      mostrarApp(cred2.user, miId);
+    }catch(e2){ msg.textContent = "Error: " + e2.message; }
+  }
+}
+function mostrarApp(user, miIdForzado){
+  document.getElementById('pantallaLogin').classList.add('oculto');
+  document.getElementById('pantallaApp').classList.remove('oculto');
+  document.getElementById('miCorreo').textContent = user.email;
+  let miId = miIdForzado || localStorage.getItem('pg_id') || generarId();
+  localStorage.setItem('pg_id', miId);
+  document.getElementById('miId').textContent = miId;
+  // Escuchar notificaciones SOLO en la app, no Telegram
+  db.ref('users/' + miId + '/notificaciones').limitToLast(10).on('value', (snap)=>{
+    const val = snap.val();
+    const div = document.getElementById('notis');
+    if(!val){ div.innerHTML = "Todavía no hay notificaciones."; return; }
+    const lista = Object.values(val).reverse();
+    div.innerHTML = lista.map(n=>`<div style="background:#0a1a2f;padding:10px;border-radius:10px;margin:8px 0"><b>${n.tipo||'Aviso'}</b><br>${n.mensaje||''}<br><small>${n.fecha||''}</small></div>`).join('');
+  });
+}
+function iniciarProteccion(){
+  const miId = localStorage.getItem('pg_id');
+  db.ref('users/' + miId + '/proteccion').set({ activa: true, desde: new Date().toISOString() });
+  document.getElementById('estadoProt').textContent = "Protección: ENCENDIDA - Tu PC ya puede mandar avisos a esta app";
+  alert("Protección encendida. Ahora prende tu programa en tu PC con tu ID " + miId);
+}
+function salir(){ auth.signOut().then(()=>location.reload()); }
+auth.onAuthStateChanged((user)=>{ if(user) mostrarApp(user); });
+</script>
+<!-- ESTO ES LO SEGUNDO QUE TE PEDÍA - YA VIENE PUESTO ANTES DEL </body> -->
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
+</body>
+</html>
