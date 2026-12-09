@@ -1,0 +1,21 @@
+{
+  "background_color": "#0a1a2f",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "PRIVACY GUARD",
+  "orientation": "any",
+  "scope": "/privacy-guard/",
+  "short_name": "PrivacyGuard",
+  "start_url": "/privacy-guard/",
+  "theme_color": "#0a1a2f",
+  "description": "Protección con cámara, solo caras conocidas",
+  "lang": "es",
+  "id": " /privacy-guard/",
+  "prefer_related_applications": false,
+  "categories": [
+    "beauty",
+    "business",
+    "productivity",
+    "utilities"
+  ]
+}
