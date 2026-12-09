@@ -1,0 +1,13 @@
+{
+  "background_color": "#0a1a2f",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "PRIVACY GUARD",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "PrivacyGuard",
+  "start_url": "/privacy-guard/",
+  "theme_color": "#0a1a2f",
+  "description": "Protección con cámara, solo caras conocidas",
+  "lang": "es"
+}
