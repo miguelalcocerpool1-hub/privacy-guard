@@ -10,12 +10,31 @@
   "theme_color": "#0a1a2f",
   "description": "Protección con cámara, solo caras conocidas",
   "lang": "es",
-  "id": " /privacy-guard/",
+  "id": "/privacy-guard/",
   "prefer_related_applications": false,
   "categories": [
-    "beauty",
     "business",
     "productivity",
     "utilities"
+  ],
+  "icons": [
+    {
+      "src": "privacy_guard_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "privacy_guard_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "privacy_guard_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
